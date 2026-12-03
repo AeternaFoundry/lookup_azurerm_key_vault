@@ -13,6 +13,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.key_vault_lookup : (
+        can(regex("^[a-zA-Z0-9-]{3,24}$", v.name))
+      )
+    ])
+    error_message = "[from validate.VaultName: must match ^[a-zA-Z0-9-]{3,24}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_lookup : (
+        can(regex("^[a-zA-Z].*[a-zA-Z0-9]$", v.name))
+      )
+    ])
+    error_message = "[from validate.VaultName: must match ^[a-zA-Z].*[a-zA-Z0-9]$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_lookup : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -34,6 +50,14 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_lookup : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
